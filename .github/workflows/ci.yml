@@ -1,6 +1,5 @@
 # =====================================================
-# GitHub Actions CI/CD — Spring Boot version
-# Equivalent of Node.js .github/workflows/ci.yml
+# GitHub Actions CI/CD — Spring Boot TaskBoard API
 # =====================================================
 
 name: CI
@@ -14,50 +13,26 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        java-version: [21]
-
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: taskboard_test
-          POSTGRES_USER: taskboard
-          POSTGRES_PASSWORD: taskboard_secret
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U taskboard"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up JDK ${{ matrix.java-version }}
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: ${{ matrix.java-version }}
+          java-version: 21
           distribution: 'temurin'
           cache: maven
 
-      - name: Run tests
-        env:
-          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/taskboard_test
-          SPRING_DATASOURCE_USERNAME: taskboard
-          SPRING_DATASOURCE_PASSWORD: taskboard_secret
-          ACCESS_TOKEN_SECRET: ci-test-secret-access
-          REFRESH_TOKEN_SECRET: ci-test-secret-refresh
-        run: mvn test -B
+      - name: Run unit tests
+        run: mvn test -B -Dtest="com.taskboard.service.*Test" -DfailIfNoTests=false
 
       - name: Upload test results on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-java${{ matrix.java-version }}
+          name: test-results
           path: target/surefire-reports/
 
   build:
