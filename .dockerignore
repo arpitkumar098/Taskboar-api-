@@ -1,0 +1,11 @@
+.git
+target/
+*.md
+.idea/
+.vscode/
+*.iml
+.env
+.dockerignore
+Dockerfile
+docker-compose.yml
+taskboard_dashboard.py

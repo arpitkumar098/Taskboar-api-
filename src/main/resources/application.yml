@@ -1,0 +1,68 @@
+# ===================== APPLICATION =====================
+server:
+  port: 3000
+
+spring:
+  application:
+    name: taskboard-api
+
+  # ===================== DATABASE =====================
+  datasource:
+    url: jdbc:postgresql://localhost:5432/taskboard_db
+    username: taskboard
+    password: taskboard_secret
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  # ===================== JACKSON =====================
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+  # ===================== FLYWAY =====================
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+# ===================== JWT =====================
+app:
+  jwt:
+    access-token-secret: ${ACCESS_TOKEN_SECRET:your_access_token_secret_here}
+    refresh-token-secret: ${REFRESH_TOKEN_SECRET:your_refresh_token_secret_here}
+    access-token-expiry-ms: 900000    # 15 minutes
+    refresh-token-expiry-ms: 604800000 # 7 days
+
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3001,http://localhost:5173}
+
+# ===================== LOGGING =====================
+logging:
+  level:
+    root: INFO
+    com.taskboard: DEBUG
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ===================== API DOCS =====================
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs

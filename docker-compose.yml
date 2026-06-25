@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # ==================== APPLICATION ====================
+  app:
+    build: .
+    container_name: taskboard-api
+    ports:
+      - "3000:3000"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/taskboard_db
+      SPRING_DATASOURCE_USERNAME: taskboard
+      SPRING_DATASOURCE_PASSWORD: taskboard_secret
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:-super_secure_access_token_secret_2026}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:-super_secure_refresh_token_secret_2026}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - taskboard-network
+
+  # ==================== DATABASE ====================
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskboard-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: taskboard_db
+      POSTGRES_USER: taskboard
+      POSTGRES_PASSWORD: taskboard_secret
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskboard -d taskboard_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - taskboard-network
+
+volumes:
+  postgres-data:
+
+networks:
+  taskboard-network:
+    driver: bridge

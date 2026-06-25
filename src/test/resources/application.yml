@@ -1,0 +1,23 @@
+# Same as main application.yml but with test-specific overrides
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/taskboard_test
+    username: taskboard
+    password: taskboard_secret
+  jpa:
+    hibernate:
+      ddl-auto: create-drop  # Fresh DB for each test run
+
+app:
+  jwt:
+    access-token-secret: test-access-secret-key-for-testing
+    refresh-token-secret: test-refresh-secret-key-for-testing
+    access-token-expiry-ms: 900000
+    refresh-token-expiry-ms: 604800000
+  cors:
+    allowed-origins: http://localhost:3001
+
+logging:
+  level:
+    root: WARN
+    com.taskboard: INFO
